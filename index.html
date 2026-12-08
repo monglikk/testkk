@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나만의 PPT 만들기</title>
+<meta name="claude:search" content="슬라이드를 직접 편집하고 저장하며 PowerPoint(.pptx) 파일로 내보내는 프레젠테이션 제작 도구입니다. 표지, 제목+내용, 2단 레이아웃과 소방, 블루, 다크, 숲 테마를 고를 수 있고 발표자 노트도 적을 수 있습니다. 슬라이드 편집기, 파워포인트 메이커와 비슷합니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F4F1EC;--panel:#FFFFFF;--text:#1F2430;--muted:#6B7280;--line:#DDD8CF;--accent:#C2410C;--accentText:#FFFFFF;--sel:#F26A1B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161B;--panel:#1E222A;--text:#E8EAEE;--muted:#9AA1AD;--line:#343A46;--accent:#F26A1B;--accentText:#1A1208;--sel:#FFC53D}}
+:root[data-theme="dark"]{--bg:#14161B;--panel:#1E222A;--text:#E8EAEE;--muted:#9AA1AD;--line:#343A46;--accent:#F26A1B;--accentText:#1A1208;--sel:#FFC53D}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 6px 0 0}
+input,select,textarea,button{font:inherit;color:var(--text)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.pri{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+#deckName{width:200px}#themeSel{width:120px}
+.status{color:var(--muted);font-size:12px;margin-left:auto}
+main{display:grid;grid-template-columns:160px minmax(0,1fr) 310px;gap:12px;padding:12px 14px;align-items:start}
+.strip{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 110px);overflow:auto;padding:2px}
+.thumb{padding:0;border:2px solid var(--line);border-radius:6px;overflow:hidden;position:relative;display:block;width:100%;background:none}
+.thumb.sel{border-color:var(--sel)}.thumb .no{position:absolute;left:4px;top:3px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;font-size:10px;padding:0 5px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stage .slide{box-shadow:0 2px 14px rgba(0,0,0,.25);border-radius:4px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row button{padding:6px 9px}
+.slide{position:relative;aspect-ratio:16/9;container-type:inline-size;background:var(--s-bg);overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.slide .band{position:absolute;left:0;top:0;right:0;height:8.5cqw;background:var(--s-band);border-bottom:.6cqw solid var(--s-acc);display:flex;align-items:center;padding:0 6cqw}
+.slide h2{margin:0;font-size:3.3cqw;color:var(--s-bt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide ul{position:absolute;left:6cqw;top:12cqw;width:88cqw;margin:0;padding-left:3cqw;font-size:2.5cqw;line-height:1.5;color:var(--s-text)}
+.slide li{margin-bottom:1cqw}.slide.two ul{width:41cqw}.slide.two ul.r{left:52cqw}
+.slide.title{background:var(--s-tbg)}.slide .bar{position:absolute;left:7cqw;top:19cqw;width:1cqw;height:15cqw;background:var(--s-acc)}
+.slide h1{position:absolute;left:10cqw;top:18cqw;width:82cqw;margin:0;font-size:5cqw;line-height:1.25;color:var(--s-tt)}
+.slide .sub{position:absolute;left:10cqw;top:36cqw;width:82cqw;margin:0;font-size:2.5cqw;color:var(--s-sub)}
+.panel{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.panel.open{display:flex}.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(480px,100%);max-height:80vh;overflow:auto}
+.item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.item .n{flex:1;min-width:0}.item small{color:var(--muted);display:block}
+.msg{color:var(--muted);font-size:12px}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}.strip{flex-direction:row;max-height:none;overflow-x:auto}.thumb{width:130px;flex:none}.status{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚒 나만의 PPT</h1>
+  <input id="deckName" aria-label="프레젠테이션 이름">
+  <select id="themeSel" aria-label="테마"></select>
+  <button id="bNew">새로 만들기</button>
+  <button id="bSave">저장</button>
+  <button id="bOpen">불러오기</button>
+  <button id="bExport" class="pri">PPT 내보내기</button>
+  <span class="status" id="status"></span>
+</header>
+<main>
+  <div class="strip" id="strip"></div>
+  <div class="stage"><div id="preview"></div></div>
+  <div class="side">
+    <div class="row">
+      <button id="bAdd">＋ 추가</button><button id="bDup">복제</button><button id="bUp">↑</button><button id="bDown">↓</button><button id="bDel">삭제</button>
+    </div>
+    <div><label for="layoutSel">레이아웃</label><select id="layoutSel"></select></div>
+    <div><label for="fTitle">제목</label><input id="fTitle"></div>
+    <div><label for="fBody" id="lBody">내용 (한 줄에 항목 하나)</label><textarea id="fBody" rows="6"></textarea></div>
+    <div id="wBody2"><label for="fBody2">오른쪽 내용</label><textarea id="fBody2" rows="6"></textarea></div>
+    <div><label for="fNotes">발표자 노트 (선택)</label><textarea id="fNotes" rows="3"></textarea></div>
+    <div class="msg" id="exportMsg"></div>
+  </div>
+</main>
+<div class="panel" id="panel"><div class="box"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><strong>저장된 프레젠테이션</strong><button id="bClose">닫기</button></div><div id="list"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<script>
+const THEMES={
+ fire:{n:'소방 (남색·주황)',bg:'FFFBF6',band:'0B2E59',bt:'FFFFFF',text:'222222',acc:'F26A1B',tbg:'0B1B33',tt:'FFFFFF',sub:'F2B632'},
+ blue:{n:'클래식 블루',bg:'FFFFFF',band:'1F4E8C',bt:'FFFFFF',text:'222222',acc:'F2A900',tbg:'1F4E8C',tt:'FFFFFF',sub:'FFE08A'},
+ dark:{n:'다크',bg:'1B1B1F',band:'0E0E10',bt:'FFFFFF',text:'E8E8E8',acc:'4FC3F7',tbg:'0E0E10',tt:'FFFFFF',sub:'4FC3F7'},
+ forest:{n:'숲 (초록)',bg:'F6FAF4',band:'2E6B3F',bt:'FFFFFF',text:'1F2A22',acc:'E0A526',tbg:'20502E',tt:'FFFFFF',sub:'F3D27A'}
+};
+const LAYOUTS={title:'표지',content:'제목 + 내용',two:'2단 내용'};
+const K_CUR='pptmaker:current',K_ALL='pptmaker:decks';
+const $=id=>document.getElementById(id);
+let deck,cur=0,dl=null,timer=null,delArm=null;
+function lsGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+const sane=d=>d&&typeof d==='object'&&Array.isArray(d.slides)&&d.slides.length&&THEMES[d.theme]&&typeof d.name==='string';
+const blank=()=>({layout:'content',title:'새 슬라이드',body:'',body2:'',notes:''});
+function newDeck(){return{id:'d'+Date.now(),name:'새 프레젠테이션',theme:'fire',slides:[
+ {layout:'title',title:'발표 제목을 입력하세요',body:'부제목 · 날짜 · 발표자',body2:'',notes:''},
+ {layout:'content',title:'핵심 내용',body:'첫 번째 포인트\n두 번째 포인트\n세 번째 포인트',body2:'',notes:''}]}}
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function slideEl(s,th){
+ const t=THEMES[th],el=document.createElement('div');el.className='slide '+s.layout;
+ [['bg','bg'],['band','band'],['bt','bt'],['text','text'],['acc','acc'],['tbg','tbg'],['tt','tt'],['sub','sub']].forEach(([a,b])=>el.style.setProperty('--s-'+a,'#'+t[b]));
+ const add=(tag,txt,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;el.appendChild(e);return e};
+ const list=(arr,cls)=>{const u=document.createElement('ul');if(cls)u.className=cls;arr.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.appendChild(li)});el.appendChild(u)};
+ if(s.layout==='title'){add('div','','bar');add('h1',s.title);add('p',s.body.split('\n')[0]||'','sub')}
+ else{const b=document.createElement('div');b.className='band';const h=document.createElement('h2');h.textContent=s.title;b.appendChild(h);el.appendChild(b);
+  list(lines(s.body));if(s.layout==='two')list(lines(s.body2),'r')}
+ return el}
+function renderPreview(){const p=$('preview');p.replaceChildren(slideEl(deck.slides[cur],deck.theme))}
+function renderStrip(){const st=$('strip');st.replaceChildren();
+ deck.slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb'+(i===cur?' sel':'');b.setAttribute('aria-label','슬라이드 '+(i+1));
+  const n=document.createElement('span');n.className='no';n.textContent=i+1;b.appendChild(n);b.appendChild(slideEl(s,deck.theme));
+  b.onclick=()=>{cur=i;renderAll()};st.appendChild(b)})}
+function renderEditor(){const s=deck.slides[cur];
+ $('layoutSel').value=s.layout;$('fTitle').value=s.title;$('fBody').value=s.body;$('fBody2').value=s.body2||'';$('fNotes').value=s.notes||'';
+ $('wBody2').style.display=s.layout==='two'?'':'none';
+ $('lBody').textContent=s.layout==='title'?'부제목':s.layout==='two'?'왼쪽 내용 (한 줄에 항목 하나)':'내용 (한 줄에 항목 하나)';
+ $('fBody').rows=s.layout==='title'?2:6;
+ $('deckName').value=deck.name;$('themeSel').value=deck.theme}
+function renderAll(){renderStrip();renderPreview();renderEditor()}
+function setStatus(t){$('status').textContent=t}
+function changed(){setStatus('저장 중…');clearTimeout(timer);timer=setTimeout(()=>{setStatus(lsSet(K_CUR,deck)?'자동 저장됨':'브라우저 저장소를 사용할 수 없어요')},400)}
+function edit(){renderPreview();renderStrip();changed()}
+$('fTitle').oninput=e=>{deck.slides[cur].title=e.target.value;edit()};
+$('fBody').oninput=e=>{deck.slides[cur].body=e.target.value;edit()};
+$('fBody2').oninput=e=>{deck.slides[cur].body2=e.target.value;edit()};
+$('fNotes').oninput=e=>{deck.slides[cur].notes=e.target.value;changed()};
+$('deckName').oninput=e=>{deck.name=e.target.value;changed()};
+$('layoutSel').onchange=e=>{deck.slides[cur].layout=e.target.value;renderAll();changed()};
+$('themeSel').onchange=e=>{deck.theme=e.target.value;renderAll();changed()};
+$('bAdd').onclick=()=>{deck.slides.splice(cur+1,0,blank());cur++;renderAll();changed()};
+$('bDup').onclick=()=>{deck.slides.splice(cur+1,0,JSON.parse(JSON.stringify(deck.slides[cur])));cur++;renderAll();changed()};
+$('bDel').onclick=()=>{if(deck.slides.length<2){setStatus('슬라이드는 최소 1장이 필요해요');return}deck.slides.splice(cur,1);cur=Math.min(cur,deck.slides.length-1);renderAll();changed()};
+$('bUp').onclick=()=>{if(cur>0){[deck.slides[cur-1],deck.slides[cur]]=[deck.slides[cur],deck.slides[cur-1]];cur--;renderAll();changed()}};
+$('bDown').onclick=()=>{if(cur<deck.slides.length-1){[deck.slides[cur+1],deck.slides[cur]]=[deck.slides[cur],deck.slides[cur+1]];cur++;renderAll();changed()}};
+$('bNew').onclick=()=>{deck=newDeck();cur=0;renderAll();changed();setStatus('새 프레젠테이션을 만들었어요')};
+$('bSave').onclick=()=>{const all=lsGet(K_ALL)||{};all[deck.id]={deck:JSON.parse(JSON.stringify(deck)),updated:Date.now()};
+ setStatus(lsSet(K_ALL,all)?'‘'+(deck.name||'이름 없음')+'’ 저장 완료':'저장하지 못했어요 (저장소를 사용할 수 없음)')};
+function renderList(){const L=$('list');L.replaceChildren();const all=lsGet(K_ALL)||{};const ids=Object.keys(all).filter(k=>sane(all[k]&&all[k].deck)).sort((a,b)=>all[b].updated-all[a].updated);
+ if(!ids.length){const m=document.createElement('div');m.className='msg';m.textContent='아직 저장된 프레젠테이션이 없어요. “저장” 버튼을 눌러 보세요.';L.appendChild(m);return}
+ ids.forEach(id=>{const r=all[id],it=document.createElement('div');it.className='item';
+  const n=document.createElement('div');n.className='n';n.textContent=r.deck.name||'이름 없음';const sm=document.createElement('small');sm.textContent=r.deck.slides.length+'장 · '+new Date(r.updated).toLocaleString('ko-KR');n.appendChild(sm);
+  const o=document.createElement('button');o.textContent='열기';o.onclick=()=>{deck=JSON.parse(JSON.stringify(r.deck));cur=0;renderAll();changed();$('panel').classList.remove('open')};
+  const d=document.createElement('button');d.textContent=delArm===id?'정말 삭제?':'삭제';d.onclick=()=>{if(delArm===id){delete all[id];lsSet(K_ALL,all);delArm=null}else delArm=id;renderList()};
+  it.append(n,o,d);L.appendChild(it)})}
+$('bOpen').onclick=()=>{delArm=null;renderList();$('panel').classList.add('open')};
+$('bClose').onclick=()=>$('panel').classList.remove('open');
+async function exportPptx(){
+ if(typeof PptxGenJS==='undefined'){$('exportMsg').textContent='이 환경에서는 PPT 내보내기를 사용할 수 없어요.';return}
+ const btn=$('bExport');btn.disabled=true;$('exportMsg').textContent='';
+ try{
+  const t=THEMES[deck.theme],F='Malgun Gothic',pres=new PptxGenJS();pres.layout='LAYOUT_16x9';pres.title=deck.name;
+  deck.slides.forEach(s=>{const sl=pres.addSlide();
+   const runs=a=>a.map((x,i)=>({text:x,options:{bullet:true,breakLine:i<a.length-1,paraSpaceAfter:6}}));
+   if(s.layout==='title'){sl.background={color:t.tbg};
+    sl.addShape(pres.ShapeType.rect,{x:0.7,y:1.9,w:0.1,h:1.5,fill:{color:t.acc}});
+    sl.addText(s.title||' ',{x:1.0,y:1.7,w:8.3,h:1.4,fontFace:F,fontSize:36,bold:true,color:t.tt,valign:'middle',margin:0,isTextBox:true});
+    sl.addText(s.body.split('\n')[0]||' ',{x:1.0,y:3.3,w:8.3,h:0.6,fontFace:F,fontSize:18,color:t.sub,margin:0,isTextBox:true})}
+   else{sl.background={color:t.bg};
+    sl.addShape(pres.ShapeType.rect,{x:0,y:0,w:10,h:0.85,fill:{color:t.band}});
+    sl.addShape(pres.ShapeType.rect,{x:0,y:0.85,w:10,h:0.06,fill:{color:t.acc}});
+    sl.addText(s.title||' ',{x:0.6,y:0.08,w:8.8,h:0.7,fontFace:F,fontSize:24,bold:true,color:t.bt,valign:'middle',margin:0,isTextBox:true});
+    const bx=(a,x,w)=>{if(a.length)sl.addText(runs(a),{x,y:1.25,w,h:3.9,fontFace:F,fontSize:s.layout==='two'?16:18,color:t.text,valign:'top',margin:0,isTextBox:true})};
+    if(s.layout==='two'){bx(lines(s.body),0.6,4.2);bx(lines(s.body2),5.2,4.2)}else bx(lines(s.body),0.6,8.8)}
+   if(s.notes&&s.notes.trim())sl.addNotes(s.notes)});
+  const blob=await pres.write({outputType:'blob'});
+  const name=(deck.name||'presentation').replace(/[\\/:*?"<>|]/g,'').trim()||'presentation';
+  if(dl){await dl.save({filename:name+'.pptx',data:blob})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.pptx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  setStatus('PPT 파일을 저장했어요');
+ }catch(e){const c=e&&e.code;$('exportMsg').textContent=c==='declined'?'저장을 취소했어요.':c==='host_unavailable'?'이 앱에서는 파일 저장이 안 돼요. 브라우저나 컴퓨터에서 열어 주세요.':'내보내기에 실패했어요. 잠시 후 다시 시도해 주세요.'}
+ finally{btn.disabled=false}}
+$('bExport').onclick=exportPptx;
+Object.keys(THEMES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=THEMES[k].n;$('themeSel').appendChild(o)});
+Object.keys(LAYOUTS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=LAYOUTS[k];$('layoutSel').appendChild(o)});
+const saved=lsGet(K_CUR);deck=sane(saved)?saved:newDeck();
+deck.slides.forEach(s=>{s.body=s.body||'';s.body2=s.body2||'';s.notes=s.notes||'';if(!LAYOUTS[s.layout])s.layout='content'});
+renderAll();setStatus(sane(saved)?'이전 작업을 불러왔어요':'');
+(async()=>{try{dl=(window.claude&&claude.use)?await claude.use('downloads'):null}catch(e){dl=null}})();
+</script>
+</body>
+</html>
